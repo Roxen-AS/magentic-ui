@@ -85,8 +85,12 @@ async def get_run(run_id: int, db=Depends(get_db)) -> Dict:
 async def get_run_messages(run_id: int, db=Depends(get_db)) -> Dict:
     """Get all messages for a run"""
     messages = db.get(
-        Message, filters={"run_id": run_id}, order="created_at asc", return_json=False
+        Message, filters={"run_id": run_id}, order="asc", return_json=False
     )
+    if not messages.status:
+        raise HTTPException(
+            status_code=500, detail=messages.message or "Failed to retrieve messages"
+        )
 
     return {"status": True, "data": messages.data}
 
